@@ -110,5 +110,14 @@
             android:text="Matikan Overlay"
             android:textColor="@color/danger_coral" />
 
+        <Button
+            android:id="@+id/accessibilityBtn"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="20dp"
+            android:backgroundTint="@color/amoled_surface"
+            android:text="Buka Pengaturan Aksesibilitas"
+            android:textColor="@color/pantone_serenity" />
+
     </LinearLayout>
 </ScrollView>

@@ -5,9 +5,9 @@
         <item name="android:colorBackground">@color/amoled_black</item>
         <item name="colorSurface">@color/amoled_black</item>
         <item name="colorOnSurface">@color/text_primary</item>
-        <item name="colorPrimary">@color/pantone_bright_aqua</item>
+        <item name="colorPrimary">@color/pantone_peach_fuzz</item>
         <item name="colorOnPrimary">@color/amoled_black</item>
-        <item name="colorSecondary">@color/pantone_ultra_violet</item>
+        <item name="colorSecondary">@color/pantone_serenity</item>
         <item name="android:statusBarColor">@color/amoled_black</item>
         <item name="android:navigationBarColor">@color/amoled_black</item>
         <item name="android:windowLightStatusBar">false</item>

@@ -6,12 +6,12 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <application
-            android:allowBackup="false"
-            android:icon="@mipmap/ic_launcher"
-            android:roundIcon="@mipmap/ic_launcher_round"
-            android:label="AMOLED Pixel Guard"
-            android:supportsRtl="true"
-            android:theme="@style/Theme.AmoledPixelGuard">
+        android:allowBackup="false"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher_round"
+        android:label="AMOLED Pixel Guard"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AmoledPixelGuard">
 
         <activity
             android:name=".MainActivity"
@@ -24,8 +24,15 @@
         </activity>
 
         <service
-            android:name=".PixelOverlayService"
-            android:enabled="true"
-            android:exported="false" />
+            android:name=".PixelAccessibilityService"
+            android:exported="true"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/accessibility_service_config" />
+        </service>
     </application>
 </manifest>

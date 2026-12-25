@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Pantone 19-4005 TCX Stretch Limo (True AMOLED Black #000000 equivalent for 0V sub-pixel off) -->
+    <color name="amoled_black">#000000</color>
+    <color name="pantone_stretch_limo">#2B2C30</color>
+
+    <!-- Pantone 15-5534 TCX Bright Aqua / Cyber Lime Accent -->
+    <color name="pantone_bright_aqua">#00B1B0</color>
+    <color name="pantone_cyber_lime">#B7D968</color>
+    <color name="pantone_ultra_violet">#5F4B8B</color>
+
+    <!-- Surface & Text Hierarchy -->
+    <color name="amoled_surface">#0A0A0B</color>
+    <color name="amoled_stroke">#1E2024</color>
+    <color name="text_primary">#F2F3F5</color>
+    <color name="text_secondary">#8E9299</color>
+    <color name="danger_coral">#E94B3C</color>
+</resources>

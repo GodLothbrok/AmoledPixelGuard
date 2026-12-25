@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- 4x4 Alternating Sub-Pixel Matrix (Checkerboard) -->
+    <!-- Row 1 -->
+    <path android:fillColor="#00B1B0" android:pathData="M34,34h9v9h-9z" />
+    <path android:fillColor="#1A1B1E" android:pathData="M44,34h9v9h-9z" />
+    <path android:fillColor="#B7D968" android:pathData="M55,34h9v9h-9z" />
+    <path android:fillColor="#1A1B1E" android:pathData="M65,34h9v9h-9z" />
+
+    <!-- Row 2 -->
+    <path android:fillColor="#1A1B1E" android:pathData="M34,44h9v9h-9z" />
+    <path android:fillColor="#B7D968" android:pathData="M44,44h9v9h-9z" />
+    <path android:fillColor="#1A1B1E" android:pathData="M55,44h9v9h-9z" />
+    <path android:fillColor="#00B1B0" android:pathData="M65,44h9v9h-9z" />
+
+    <!-- Row 3 -->
+    <path android:fillColor="#00B1B0" android:pathData="M34,55h9v9h-9z" />
+    <path android:fillColor="#1A1B1E" android:pathData="M44,55h9v9h-9z" />
+    <path android:fillColor="#B7D968" android:pathData="M55,55h9v9h-9z" />
+    <path android:fillColor="#1A1B1E" android:pathData="M65,55h9v9h-9z" />
+
+    <!-- Row 4 -->
+    <path android:fillColor="#1A1B1E" android:pathData="M34,65h9v9h-9z" />
+    <path android:fillColor="#B7D968" android:pathData="M44,65h9v9h-9z" />
+    <path android:fillColor="#1A1B1E" android:pathData="M55,65h9v9h-9z" />
+    <path android:fillColor="#00B1B0" android:pathData="M65,65h9v9h-9z" />
+</vector>

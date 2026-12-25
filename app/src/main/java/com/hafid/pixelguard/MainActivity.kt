@@ -12,6 +12,8 @@ import androidx.appcompat.app.AppCompatDelegate
 
 class MainActivity : AppCompatActivity() {
 
+    private lateinit var accessibilityBtn: Button
+
     override fun onCreate(savedInstanceState: Bundle?) {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         super.onCreate(savedInstanceState)
@@ -24,6 +26,7 @@ class MainActivity : AppCompatActivity() {
         val alphaLabel = findViewById<TextView>(R.id.alphaLabel)
         val startBtn = findViewById<Button>(R.id.startBtn)
         val stopBtn = findViewById<Button>(R.id.stopBtn)
+        accessibilityBtn = findViewById(R.id.accessibilityBtn)
 
         val areaOptions = arrayOf(
             "Seluruh Layar (Full Screen)",
@@ -66,7 +69,7 @@ class MainActivity : AppCompatActivity() {
                     "Aktifkan 'AMOLED Pixel Guard' di menu Aplikasi Terinstal",
                     Toast.LENGTH_LONG
                 ).show()
-                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                openAccessibilitySettings()
                 return@setOnClickListener
             }
 
@@ -80,6 +83,34 @@ class MainActivity : AppCompatActivity() {
             PixelAccessibilityService.instance?.applyOverlayConfig()
             Toast.makeText(this, "Pixel Guard dihentikan", Toast.LENGTH_SHORT).show()
         }
+
+        accessibilityBtn.setOnClickListener {
+            openAccessibilitySettings()
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        val enabled = isAccessibilityServiceEnabled(this, PixelAccessibilityService::class.java)
+        accessibilityBtn.text = if (enabled) {
+            "Izin Aksesibilitas: AKTIF (Buka Menu)"
+        } else {
+            "Izin Aksesibilitas: BELUM AKTIF (Buka Menu)"
+        }
+    }
+
+    private fun openAccessibilitySettings() {
+        val componentName = ComponentName(this, PixelAccessibilityService::class.java).flattenToString()
+        val intent = Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS).apply {
+            // Hint untuk menyorot langsung entry AMOLED Pixel Guard di One UI / Android 13
+            val bundle = Bundle().apply {
+                putString(":settings:fragment_args_key", componentName)
+            }
+            putExtra(":settings:fragment_args_key", componentName)
+            putExtra(":settings:show_fragment_args", bundle)
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        startActivity(intent)
     }
 
     private fun isAccessibilityServiceEnabled(context: Context, service: Class<*>): Boolean {

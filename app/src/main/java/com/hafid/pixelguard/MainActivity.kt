@@ -1,36 +1,21 @@
 package com.hafid.pixelguard
 
-import android.Manifest
+import android.content.ComponentName
+import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
+import android.text.TextUtils
 import android.widget.*
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity() {
-
-    private val notifPermissionLauncher = registerForActivityResult(
-        ActivityResultContracts.RequestPermission()
-    ) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
-                != PackageManager.PERMISSION_GRANTED
-            ) {
-                notifPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
-            }
-        }
 
         val areaSpinner = findViewById<Spinner>(R.id.areaSpinner)
         val intervalInput = findViewById<EditText>(R.id.intervalInput)
@@ -65,39 +50,53 @@ class MainActivity : AppCompatActivity() {
         })
 
         startBtn.setOnClickListener {
-            if (!Settings.canDrawOverlays(this)) {
-                Toast.makeText(this, "Aktifkan izin 'Muncul di atas' untuk AMOLED Pixel Guard", Toast.LENGTH_LONG).show()
-                val intent = Intent(
-                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:$packageName")
-                )
-                startActivity(intent)
-                return@setOnClickListener
-            }
-
-            val barsOnly = areaSpinner.selectedItemPosition == 1
-            val interval = intervalInput.text.toString().toLongOrNull() ?: 2000L
-            val blockSize = when (blockSizeSpinner.selectedItemPosition) {
+            PixelAccessibilityService.barsOnlyMode = (areaSpinner.selectedItemPosition == 1)
+            PixelAccessibilityService.intervalMs = (intervalInput.text.toString().toLongOrNull() ?: 2000L).coerceAtLeast(250L)
+            PixelAccessibilityService.blockSize = when (blockSizeSpinner.selectedItemPosition) {
                 0 -> 1
                 1 -> 2
                 else -> 4
             }
-            val alpha = alphaSeekBar.progress
+            PixelAccessibilityService.alphaLevel = alphaSeekBar.progress.coerceIn(50, 255)
+            PixelAccessibilityService.isRunning = true
 
-            val serviceIntent = Intent(this, PixelOverlayService::class.java).apply {
-                putExtra("BARS_ONLY", barsOnly)
-                putExtra("INTERVAL_MS", interval)
-                putExtra("BLOCK_SIZE", blockSize)
-                putExtra("ALPHA_LEVEL", alpha)
+            if (!isAccessibilityServiceEnabled(this, PixelAccessibilityService::class.java)) {
+                Toast.makeText(
+                    this,
+                    "Aktifkan 'AMOLED Pixel Guard' di menu Aplikasi Terinstal",
+                    Toast.LENGTH_LONG
+                ).show()
+                startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
+                return@setOnClickListener
             }
-            ContextCompat.startForegroundService(this, serviceIntent)
-            val labelMode = if (barsOnly) "Status Bar & Nav Bar" else "Seluruh Layar"
-            Toast.makeText(this, "Pixel Guard aktif ($labelMode)", Toast.LENGTH_SHORT).show()
+
+            PixelAccessibilityService.instance?.applyOverlayConfig()
+            val labelMode = if (PixelAccessibilityService.barsOnlyMode) "Status Bar & Nav Bar" else "Seluruh Layar"
+            Toast.makeText(this, "Pixel Guard aktif permanen ($labelMode)", Toast.LENGTH_SHORT).show()
         }
 
         stopBtn.setOnClickListener {
-            stopService(Intent(this, PixelOverlayService::class.java))
+            PixelAccessibilityService.isRunning = false
+            PixelAccessibilityService.instance?.applyOverlayConfig()
             Toast.makeText(this, "Pixel Guard dihentikan", Toast.LENGTH_SHORT).show()
         }
+    }
+
+    private fun isAccessibilityServiceEnabled(context: Context, service: Class<*>): Boolean {
+        val expectedComponent = ComponentName(context, service)
+        val enabledServices = Settings.Secure.getString(
+            context.contentResolver,
+            Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
+        ) ?: return false
+
+        val splitter = TextUtils.SimpleStringSplitter(':')
+        splitter.setString(enabledServices)
+        while (splitter.hasNext()) {
+            val componentName = ComponentName.unflattenFromString(splitter.next())
+            if (componentName != null && componentName == expectedComponent) {
+                return true
+            }
+        }
+        return false
     }
 }

@@ -10,6 +10,7 @@ import android.provider.Settings
 import android.widget.*
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.content.ContextCompat
 
 class MainActivity : AppCompatActivity() {
@@ -19,6 +20,7 @@ class MainActivity : AppCompatActivity() {
     ) { }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_main)
 
@@ -30,12 +32,20 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        val areaSpinner = findViewById<Spinner>(R.id.areaSpinner)
         val intervalInput = findViewById<EditText>(R.id.intervalInput)
         val blockSizeSpinner = findViewById<Spinner>(R.id.blockSizeSpinner)
         val alphaSeekBar = findViewById<SeekBar>(R.id.alphaSeekBar)
         val alphaLabel = findViewById<TextView>(R.id.alphaLabel)
         val startBtn = findViewById<Button>(R.id.startBtn)
         val stopBtn = findViewById<Button>(R.id.stopBtn)
+
+        val areaOptions = arrayOf(
+            "Seluruh Layar (Full Screen)",
+            "Hanya Status Bar & Navigation Bar"
+        )
+        areaSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, areaOptions)
+        areaSpinner.setSelection(1)
 
         val blockOptions = arrayOf(
             "1x1 Piksel (Ultra Halus)",
@@ -65,6 +75,7 @@ class MainActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            val barsOnly = areaSpinner.selectedItemPosition == 1
             val interval = intervalInput.text.toString().toLongOrNull() ?: 2000L
             val blockSize = when (blockSizeSpinner.selectedItemPosition) {
                 0 -> 1
@@ -74,12 +85,14 @@ class MainActivity : AppCompatActivity() {
             val alpha = alphaSeekBar.progress
 
             val serviceIntent = Intent(this, PixelOverlayService::class.java).apply {
+                putExtra("BARS_ONLY", barsOnly)
                 putExtra("INTERVAL_MS", interval)
                 putExtra("BLOCK_SIZE", blockSize)
                 putExtra("ALPHA_LEVEL", alpha)
             }
             ContextCompat.startForegroundService(this, serviceIntent)
-            Toast.makeText(this, "Pixel Guard berjalan di atas layar", Toast.LENGTH_SHORT).show()
+            val labelMode = if (barsOnly) "Status Bar & Nav Bar" else "Seluruh Layar"
+            Toast.makeText(this, "Pixel Guard aktif ($labelMode)", Toast.LENGTH_SHORT).show()
         }
 
         stopBtn.setOnClickListener {

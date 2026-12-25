@@ -5,14 +5,14 @@ plugins {
 
 android {
     namespace = "com.hafid.pixelguard"
-    compileSdk = 33
+    compileSdk = 34
 
     defaultConfig {
         applicationId = "com.hafid.pixelguard"
         minSdk = 31
         targetSdk = 33
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 3
+        versionName = "1.1.1"
     }
 
     buildTypes {
